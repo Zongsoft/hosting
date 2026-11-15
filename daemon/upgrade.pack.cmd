@@ -42,8 +42,8 @@ SET /p compilation=Please enter the compilation configuration(Debug/Release) you
 if "%compilation%"=="" (SET compilation=Debug)
 
 SET framework=
-SET /p framework=Please enter the framework(net10.0/net9.0/net8.0) you want to pack: 
-if "%framework%"=="" (SET framework=net10.0)
+SET /p framework=Please enter the framework(net11.0) you want to pack:
+if "%framework%"=="" (SET framework=net11.0)
 
 SET platform=
 SET /p platform=Please enter the platform(windows/linux/mac) you want to pack: 

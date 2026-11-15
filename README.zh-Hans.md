@@ -2,6 +2,8 @@
 
 -----
 
+Daemon、Terminal 和 Web 均面向 .NET 11。构建宿主需要 .NET 11 SDK，运行 Web 需要 ASP.NET Core 11 运行时，运行 Daemon 和 Terminal 需要 .NET 11 运行时。
+
 ## 宿主
 
 目前应用程序按宿主类型分为以下三种：
@@ -35,7 +37,7 @@
 
 部署清单仅复制本次选中的环境和网络片段，同一部署目录只保留一套环境和网络配置。配置更新遵循部署工具的覆盖策略，无需先用 `delete:` 删除目标文件；部署清单不承担历史配置清理。普通入口可声明多个可选环境导入，仅加载部署目录中实际存在的片段。新增配置时应同步维护导入和对应部署项。`app.option.template` 按入口程序集名生成宿主配置，Web 对应 `Zongsoft.Hosting.Web.option`；`web.option.template` 生成独立的 `web.option`，声明本站点的 Web 配置，无需导入公共宿主配置。清单只列出有实际资产或模板生成来源的配置，不为不存在的文件预留复制、导入或删除项。
 
-daemon、terminal 仅使用 `Microsoft.NETCore.App`，部署通用 `Zongsoft.Diagnostics`，通过 OTLP → Collector → Prometheus 导出指标。`Zongsoft.Diagnostics.Web` 及其 Kestrel 依赖只部署到 Web 宿主。依赖版本为 Diagnostics 1.14.0、Diagnostics.Web 1.1.0；正式部署前先提供相应构建包。
+daemon、terminal 仅使用 `Microsoft.NETCore.App`，部署通用 `Zongsoft.Diagnostics`，通过 OTLP → Collector → Prometheus 导出指标。`Zongsoft.Diagnostics.Web` 及其 Kestrel 依赖只部署到 Web 宿主。依赖版本为 Diagnostics 2.0.0、Diagnostics.Web 2.0.0；正式部署前先提供相应构建包。
 
 所有宿主统一渲染 `Zongsoft.Diagnostics.option.template`。方案 `.env` 默认 `[diagnostics.telemetry] enabled=true`；各 Web 站点 `.env` 在导入方案后设为 `enabled=false`，运行时不执行禁用的 OTLP 导出器，再由 `Zongsoft.Diagnostics.Web.option.template` 添加 Prometheus 导出器。公共模板的 `server` 设置 Collector：default 为 `http://127.0.0.1:4317`，container 为 `http://otel:4317`。Web 的 `[diagnostics.prometheus] server/port` 默认 `127.0.0.1:9465`，container 监听 `0.0.0.0`，可经 Nginx 暴露 `/metrics`。这组宿主模板只启用指标，追踪须另配后端。Collector/Prometheus 的 YAML、自定义模板及清单用法见 [.containerized 配置说明](.containerized/README.zh-Hans.md)。
 
@@ -238,7 +240,7 @@ dotnet tool install -g Zongsoft.Tools.Migrator
 在 hosting 根目录 `.env` 的根层设置 `framework`，例如：
 
 ```ini
-framework=net10.0
+framework=net11.0
 ```
 
 工具按显式命令选项、源目录直属的 `.env` 及其显式导入（migrator 为工作目录）、进程环境变量的优先级查询；deployer 还在命令选项之后查询目标应用的 appsettings。仅当普通来源全部未命中时，Core 才查询描述符默认值。所有变量（包括 `framework`）的显式 null 或空字符串都表示查询成功并阻止回退，必要值由使用它的业务操作校验。`.env` 通过 Core `Profile.ToVariables()` 提供原始变量：`[mysql] root_password` 用 `${mysql:root_password}` 引用；多级章节以点号连接为命名空间，条目名的点号和连字符转换为下划线。工具明确启用变量回退；具名引用先查询当前命名空间的全部来源，再逐级进入父命名空间及全局。同一命名空间内按上述来源顺序首次命中即生效，包括 null；只有全局普通查询也全部失败后，才使用已声明的命令默认值。
@@ -365,7 +367,7 @@ dotnet-migrate --name:zongsoft --version:1.0.0 --platform:linux --architecture:x
 
 当前 hosting 脚本没有单独的主页、厂家、维护者或依赖提示。可在工具读取的 `.env` 根层定义 `homepage`、`manufacturer`、`maintainer`、`dependencies`，或直接调用 `dotnet-pack` 传入对应选项。主页选项为 `--homepage`；厂家 `--manufacturer` 和维护者 `--maintainer` 默认均为 `Zongsoft`。厂家为 null/空字符串时也使用默认值，纯空白保留。
 
-deb/rpm 的 `--dependencies` 统一采用 `name[:range]`，例如 `--dependencies:"aspnetcore-runtime-10.0:[10.0,11.0)"` 或 `--dependencies:"aspnetcore-runtime-10.0:[10.0)"`。区间外的逗号/分号表示同时依赖，`|` 表示任选一个；打包器分别转换为 Debian `Depends` 和 RPM `Requires`，不自动映射发行版包名。RPM 的替代依赖要求 4.13+，双边范围要求 4.14+。具体规则见 packager 的双语 README。
+deb/rpm 的 `--dependencies` 统一采用 `name[:range]`，例如 `--dependencies:"aspnetcore-runtime-11.0:[11.0,12.0)"` 或 `--dependencies:"aspnetcore-runtime-11.0:[11.0)"`。区间外的逗号/分号表示同时依赖，`|` 表示任选一个；打包器分别转换为 Debian `Depends` 和 RPM `Requires`，不自动映射发行版包名。RPM 的替代依赖要求 4.13+，双边范围要求 4.14+。具体规则见 packager 的双语 README。
 
 `upgrade.pack.cmd` / `upgrade.publish.cmd` 使用 `dotnet-upgrade` 制作和发布自动升级产物，与上述 Linux 安装包、升迁包流程独立。
 
@@ -607,7 +609,7 @@ systemctl enable --now podman-proxy-env.service
 
 #### Pod 文件
 
-- [zongsoft.pod-host.yaml](./zongsoft.pod-host.yaml)：包含 .NET SDK 10、`systemd` 和 `nginx` 等工具的开发宿主容器。
+- [zongsoft.pod-host.yaml](./zongsoft.pod-host.yaml)：包含 .NET SDK 11、`systemd` 和 `nginx` 等工具的开发宿主容器。
 	> 该文件包含网络代理配置，应根据本机环境调整。
 - [zongsoft.pod-etcd.yaml](./zongsoft.pod-etcd.yaml)：Etcd 分布式配置容器。
 - [zongsoft.pod-redis.yaml](./zongsoft.pod-redis.yaml)：Redis 分布式缓存容器。
@@ -723,7 +725,7 @@ podman rmi rustfs:latest
 
 服务名 | 用途
 -------|-----
-`host` | 包含 .NET SDK 10、`systemd` 和 `nginx` 等工具的开发宿主容器
+`host` | 包含 .NET SDK 11、`systemd` 和 `nginx` 等工具的开发宿主容器
 `etcd` | Etcd 分布式配置服务
 `redis` | Redis 分布式缓存服务
 `mysql` | MySQL 数据库及初始化脚本

@@ -22,8 +22,8 @@ if !FOUND_COUNT! equ 0 (
 	set /p EDITION="Enter the compilation edition(default: Debug): "
 	if "!EDITION!"=="" set EDITION=Debug
 
-	set /p FRAMEWORK="Enter the .NET framework(default: net10.0): "
-	if "!FRAMEWORK!"=="" set FRAMEWORK=net10.0
+	set /p FRAMEWORK="Enter the .NET framework(default: net11.0): "
+	if "!FRAMEWORK!"=="" set FRAMEWORK=net11.0
 
 	set FOUND_COUNT=0
 	for %%f in (bin\!EDITION!\!FRAMEWORK!\*.exe) do (

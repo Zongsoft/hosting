@@ -13,6 +13,8 @@
 - 所有宿主项目通常遵循 **编译 → 部署（`deploy.cmd`）→ 运行** 的流程。编译完成后执行部署，生成或更新 `plugins` 目录，再启动宿主；维护构建脚本时保留与此流程配套的 `clean` 任务依赖。
 - 修改宿主项目时，优先关注 `Program.cs`、`appsettings.json`、`*.csproj`、`.deploy`、部署脚本和相关配置文件。
 
+三种宿主均由根 Directory.Build.props 定义为 net11.0。安装包版本由各宿主直属的 .version 定义。
+
 ## 操作边界
 
 - 未经明确要求，不运行 `deploy.cmd`、`pack.cmd`、`install.cmd`、`uninstall.cmd`、`upgrade.pack.cmd`、`upgrade.publish.cmd`、`zongsoft.pod(start).cmd`、`zongsoft.pod(stop).cmd`、`zongsoft.compose(start).cmd`、`zongsoft.compose(stop).cmd`。

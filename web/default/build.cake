@@ -10,7 +10,7 @@ var flags = Argument("flags", Flags.None);
 var target = Argument("target", "default");
 var compilation = Argument("compilation", "Debug");
 var platform = Argument("platform", "Windows");
-var framework = Argument("framework", "net10.0");
+var framework = Argument("framework", "net11.0");
 var architecture = Argument("architecture", "x64");
 var solutionFile = "Zongsoft.Hosting.Web.slnx";
 

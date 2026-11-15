@@ -2,6 +2,8 @@
 
 -----
 
+Daemon, Terminal, and Web target .NET 11. Building the hosts requires the .NET 11 SDK. Web requires the ASP.NET Core 11 runtime; Daemon and Terminal require the .NET 11 runtime.
+
 ## Hosts
 
 Applications are currently divided into three host types:
@@ -33,7 +35,7 @@ Fragments are explicitly imported with `<?import path="…" required="false"?>`,
 
 Deployment manifests copy only the selected environment and network fragments; each deployment directory contains one environment and network configuration. Configuration updates follow the deployment tool's overwrite policy without deleting target files first with `delete:`; manifests do not clean up legacy configuration. Ordinary entries may declare several optional environment imports, but only fragments present in the deployment directory are loaded. Update imports and deployment entries when adding configuration. `app.option.template` generates the host configuration using the entry assembly name, which is `Zongsoft.Hosting.Web.option` for Web hosts. `web.option.template` generates the independent `web.option` with site-specific Web configuration; no import of the shared host configuration is needed. Manifests only list configuration backed by actual assets or template outputs; they do not reserve copy, import or deletion entries for nonexistent files.
 
-Daemon and terminal use only `Microsoft.NETCore.App`, deploying the common `Zongsoft.Diagnostics` package and exporting metrics through OTLP → Collector → Prometheus. `Zongsoft.Diagnostics.Web` and its Kestrel dependency are deployed only to Web hosts. The required versions are Diagnostics 1.14.0 and Diagnostics.Web 1.1.0; make the corresponding packages available before deployment.
+Daemon and terminal use only `Microsoft.NETCore.App`, deploying the common `Zongsoft.Diagnostics` package and exporting metrics through OTLP → Collector → Prometheus. `Zongsoft.Diagnostics.Web` and its Kestrel dependency are deployed only to Web hosts. The required versions are Diagnostics 2.0.0 and Diagnostics.Web 2.0.0; make the corresponding packages available before deployment.
 
 All hosts render `Zongsoft.Diagnostics.option.template`. Scheme `.env` defaults set `[diagnostics.telemetry] enabled=true`; each Web site's `.env` sets `enabled=false` after importing its scheme. Disabled OTLP exporters do not run, while `Zongsoft.Diagnostics.Web.option.template` adds the Prometheus exporter for Web hosts. The common template's `server` selects Collector: `http://127.0.0.1:4317` for default and `http://otel:4317` for container. Web `[diagnostics.prometheus] server/port` defaults to `127.0.0.1:9465`, with `0.0.0.0` for containers and optional Nginx `/metrics` access. These host templates enable metrics only; tracing requires a separate backend. See the [.containerized guide](.containerized/README.md) for Collector/Prometheus YAML, custom templates and manifests.
 
@@ -241,7 +243,7 @@ dotnet tool install -g Zongsoft.Tools.Migrator
 Set `framework` at the root level of the hosting root's `.env`, for example:
 
 ```ini
-framework=net10.0
+framework=net11.0
 ```
 
 Tools query explicit command options, the source directory's `.env` and its explicit imports (working directory for migrator), then process environment variables. Deployer also checks destination appsettings immediately after command options. Core queries descriptor defaults only after all ordinary sources miss. Every variable, including `framework`, treats explicit null or empty values as a successful lookup that stops fallback; operations validate the values they require. Profile sections are variable namespaces: `[mysql] root_password` is referenced as `${mysql:root_password}`; nested sections use dots and entry dots/hyphens become underscores. Tools explicitly enable variable fallback. Named references query every source at the current namespace before moving through parents to global. Source priority applies within each namespace and any success, including null, stops lookup. Declared option defaults apply only after all ordinary global queries also miss.
@@ -368,7 +370,7 @@ The installation package carries the archive and external launcher unchanged und
 
 The current hosting scripts have no separate prompts for homepage, manufacturer, maintainer, or dependencies. Set root-level `homepage`, `manufacturer`, `maintainer`, and `dependencies` variables in an applicable `.env`, or invoke `dotnet-pack` directly with these options. The homepage option is `--homepage`; `--manufacturer` and `--maintainer` both default to `Zongsoft`. A null or empty manufacturer also uses the default; whitespace is preserved.
 
-Deb/rpm share the `--dependencies` syntax `name[:range]`, for example `--dependencies:"aspnetcore-runtime-10.0:[10.0,11.0)"` or `--dependencies:"aspnetcore-runtime-10.0:[10.0)"`. Commas/semicolons outside a range mean all groups are required; `|` means alternatives. The packager converts this to Debian `Depends` and RPM `Requires` without mapping distribution package names. RPM alternatives require 4.13+, and bounded ranges require 4.14+. See the packager's bilingual README for complete rules.
+Deb/rpm share the `--dependencies` syntax `name[:range]`, for example `--dependencies:"aspnetcore-runtime-11.0:[11.0,12.0)"` or `--dependencies:"aspnetcore-runtime-11.0:[11.0)"`. Commas/semicolons outside a range mean all groups are required; `|` means alternatives. The packager converts this to Debian `Depends` and RPM `Requires` without mapping distribution package names. RPM alternatives require 4.13+, and bounded ranges require 4.14+. See the packager's bilingual README for complete rules.
 
 `upgrade.pack.cmd` / `upgrade.publish.cmd` use `dotnet-upgrade` for automatic-upgrade artifacts, independently of Linux installation and migration packages.
 
@@ -606,7 +608,7 @@ This mode describes services with Kubernetes Pod YAML and manages the Pods throu
 
 #### Pod Files
 
-- [zongsoft.pod-host.yaml](./zongsoft.pod-host.yaml): Development host container with .NET SDK 10, `systemd`, `nginx`, and related tools.
+- [zongsoft.pod-host.yaml](./zongsoft.pod-host.yaml): Development host container with .NET SDK 11, `systemd`, `nginx`, and related tools.
 	> This file contains network-proxy settings that should be adjusted for the local environment.
 - [zongsoft.pod-etcd.yaml](./zongsoft.pod-etcd.yaml): Etcd distributed-configuration container.
 - [zongsoft.pod-redis.yaml](./zongsoft.pod-redis.yaml): Redis distributed-cache container.
@@ -722,7 +724,7 @@ This mode describes all services in [zongsoft.compose.yaml](./zongsoft.compose.y
 
 Service | Purpose
 --------|--------
-`host` | Development host container with .NET SDK 10, `systemd`, `nginx`, and related tools
+`host` | Development host container with .NET SDK 11, `systemd`, `nginx`, and related tools
 `etcd` | Etcd distributed-configuration service
 `redis` | Redis distributed-cache service
 `mysql` | MySQL database and initialization scripts
