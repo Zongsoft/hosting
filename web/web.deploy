@@ -7,7 +7,7 @@ nuget:Zongsoft.Web.Grpc@2.0.0
 nuget:Zongsoft.Intelligences.Web@1.0.0
 
 [plugins zongsoft openapi]
-nuget:Zongsoft.Web.OpenApi@1.0.0
+nuget:Zongsoft.Web.OpenApi@1.1.0
 
 [plugins zongsoft diagnostics web]
 nuget:Zongsoft.Diagnostics.Web@2.0.0
