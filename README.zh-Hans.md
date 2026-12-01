@@ -37,7 +37,7 @@ Daemon、Terminal 和 Web 均面向 .NET 11。构建宿主需要 .NET 11 SDK，�
 
 部署清单仅复制本次选中的环境和网络片段，同一部署目录只保留一套环境和网络配置。配置更新遵循部署工具的覆盖策略，无需先用 `delete:` 删除目标文件；部署清单不承担历史配置清理。普通入口可声明多个可选环境导入，仅加载部署目录中实际存在的片段。新增配置时应同步维护导入和对应部署项。`app.option.template` 按入口程序集名生成宿主配置，Web 对应 `Zongsoft.Hosting.Web.option`；`web.option.template` 生成独立的 `web.option`，声明本站点的 Web 配置，无需导入公共宿主配置。清单只列出有实际资产或模板生成来源的配置，不为不存在的文件预留复制、导入或删除项。
 
-daemon、terminal 仅使用 `Microsoft.NETCore.App`，部署通用 `Zongsoft.Diagnostics`，通过 OTLP → Collector → Prometheus 导出指标。`Zongsoft.Diagnostics.Web` 及其 Kestrel 依赖只部署到 Web 宿主。依赖版本为 Diagnostics 2.0.0、Diagnostics.Web 2.0.0；正式部署前先提供相应构建包。
+daemon、terminal 仅使用 `Microsoft.NETCore.App`，部署通用 `Zongsoft.Diagnostics`，通过 OTLP → Collector → Prometheus 导出指标。`Zongsoft.Diagnostics.Web` 及其 Kestrel 依赖只部署到 Web 宿主。依赖版本为 Diagnostics 2.1.0、Diagnostics.Web 2.0.0；正式部署前先提供相应构建包。
 
 所有宿主统一渲染 `Zongsoft.Diagnostics.option.template`。方案 `.env` 默认 `[diagnostics.telemetry] enabled=true`；各 Web 站点 `.env` 在导入方案后设为 `enabled=false`，运行时不执行禁用的 OTLP 导出器，再由 `Zongsoft.Diagnostics.Web.option.template` 添加 Prometheus 导出器。公共模板的 `server` 设置 Collector：default 为 `http://127.0.0.1:4317`，container 为 `http://otel:4317`。Web 的 `[diagnostics.prometheus] server/port` 默认 `127.0.0.1:9465`，container 监听 `0.0.0.0`，可经 Nginx 暴露 `/metrics`。这组宿主模板只启用指标，追踪须另配后端。Collector/Prometheus 的 YAML、自定义模板及清单用法见 [.containerized 配置说明](.containerized/README.zh-Hans.md)。
 
