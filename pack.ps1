@@ -37,6 +37,7 @@ function Invoke-Packaging
 
 	Write-Detail 'Output' $output
 	Write-Detail 'Overwrite' 'true'
+	Write-Detail 'Writeback' 'true'
 	[Console]::WriteLine()
 
 	$script:stage = 'Packaging'
@@ -53,6 +54,7 @@ function Invoke-Packaging
 		"--architecture:$architecture",
 		"--framework:$framework",
 		'--overwrite=true',
+		'--writeback=true',
 		"--scheme:$($settings.Scheme)",
 		"--network:$($settings.Network)",
 		"--migration:$migration",
