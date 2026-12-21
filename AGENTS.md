@@ -18,7 +18,7 @@
 ## 宿主公共程序集与事务
 
 - 按 [Hosting 维护技能](SKILL.md) 联查 `Directory.Packages.props`、`packages` 和 `web/web.deploy`。Core、Web、Plugins 和 Plugins.Web 由宿主统一提供，业务插件不复制私有副本。
-- 依赖下限或事务契约变化时，显式使用 `-p:ZongsoftFrameworkPathReferenced=false` 验证实际 NuGet 依赖。检查宿主输出和部署计划，区分本地程序集、候选包及正式源。
+- 依赖下限或事务契约变化时，还原和构建均显式传入 `-p:ZongsoftFrameworkPathReferenced=false`。核对实际解析的 NuGet 包版本、宿主输出和部署计划，确认共享程序集来自宿主。
 
 ## 操作边界
 
