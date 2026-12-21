@@ -27,6 +27,12 @@ Applications are currently divided into three host types:
 	> - gateway
 	> - IoT
 
+## Framework compatibility
+
+The hosts target .NET 11. For applications using transactions, use Core 8.8.0, Web 8.3.0, Plugins 8.2.0 and Plugins.Web 8.2.0 with Data 8.3.0 and its matching drivers. The Web deployment uses Discussions and Discussions.Web 1.1.0. The host supplies the shared framework assemblies. Keep private copies of these assemblies out of plugin directories.
+
+With a sibling `framework` checkout, the default build uses local framework outputs. To use NuGet packages, pass `-p:ZongsoftFrameworkPathReferenced=false` to both restore and build. Configure a source containing all required versions first.
+
 ## Deployment
 
 Each plugin selects one configuration entry: first the `.option` with the same basename as its `.plugin` file, then `<plugin name="…">.option` only if the first file is absent. If neither exists, no configuration is loaded. The entries are not merged, suffix files are not scanned, and an invalid selected entry fails loading. Daemon, terminal and Web hosts use parameterless `LoadConfiguration()` to load the application-named `.option`, then also load the entry-assembly-named `.option` when the names differ. Web hosts subsequently load `web.option`; later files override earlier keys. Runtime environment, host and site values do not select files.

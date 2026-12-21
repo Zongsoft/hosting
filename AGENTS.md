@@ -15,6 +15,11 @@
 
 三种宿主均由根 Directory.Build.props 定义为 net11.0。安装包版本由各宿主直属的 .version 定义。
 
+## 宿主公共程序集与事务
+
+- 按 [Hosting 维护技能](SKILL.md) 联查 `Directory.Packages.props`、`packages` 和 `web/web.deploy`。Core、Web、Plugins 和 Plugins.Web 由宿主统一提供，业务插件不复制私有副本。
+- 依赖下限或事务契约变化时，显式使用 `-p:ZongsoftFrameworkPathReferenced=false` 验证实际 NuGet 依赖。检查宿主输出和部署计划，区分本地程序集、候选包及正式源。
+
 ## 操作边界
 
 - 未经明确要求，不运行 `deploy.cmd`、`pack.cmd`、`install.cmd`、`uninstall.cmd`、`upgrade.pack.cmd`、`upgrade.publish.cmd`、`zongsoft.pod(start).cmd`、`zongsoft.pod(stop).cmd`、`zongsoft.compose(start).cmd`、`zongsoft.compose(stop).cmd`。

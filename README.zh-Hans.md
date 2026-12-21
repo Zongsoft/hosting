@@ -27,6 +27,12 @@ Daemon、Terminal 和 Web 均面向 .NET 11。构建宿主需要 .NET 11 SDK，�
 	> - 网关端 _(gateway)_
 	> - 设备端 _(iot)_
 
+## 框架兼容性
+
+各宿主面向 .NET 11。使用事务时，Core 8.8.0、Web 8.3.0、Plugins 8.2.0 和 Plugins.Web 8.2.0 应与 Data 8.3.0 及其对应驱动配套使用。Web 部署使用 Discussions 和 Discussions.Web 1.1.0。宿主统一提供共享基础程序集，插件目录中请勿放置这些程序集的私有副本。
+
+存在相邻的 `framework` 仓库时，构建默认使用本地框架输出。如需使用 NuGet 包，先配置包含所需版本的包源，在还原和构建时均传入 `-p:ZongsoftFrameworkPathReferenced=false`。
+
 ## 部署
 
 宿主项目将 Main.plugin（Terminal 另含 Terminal.plugin）复制到构建及发布输出。本地框架引用从框架源码取清单，包引用从匹配版本的 Zongsoft.Plugins 包取清单。Web 部署从构建输出复制 Main.plugin 到站点插件目录；Daemon 和 Terminal 随构建目录交付基础清单，不再单独通过 NuGet 提取清单。
